@@ -30,10 +30,12 @@ app.get('/api/generar-trivia', async (req, res) => {
     try {
         const tema = req.query.tema || 'Cultura General';
         const dificultad = req.query.dificultad || 'medio';
+        const cantidadSolicitada = parseInt(req.query.cantidad) || 10;
+        const cantidad = Math.min(Math.max(cantidadSolicitada, 5), 20);
 
         const prompt = `
         Eres el motor backend de una aplicación de trivias.
-        Genera exactamente 10 preguntas de opción múltiple sobre el tema "${tema}" con un nivel de dificultad "${dificultad}".
+        Genera exactamente ${cantidad} preguntas de opción múltiple sobre el tema "${tema}" con un nivel de dificultad "${dificultad}".
         Devuelve el resultado ESTRICTAMENTE como un arreglo JSON.
         Estructura requerida para cada pregunta:
         {
@@ -71,6 +73,8 @@ app.post('/api/generar-trivia-material', upload.single('archivo'), async (req, r
         const dificultad = req.body.dificultad || 'medio';
         const textoPegado = req.body.texto || '';
         const archivo = req.file;
+        const cantidadSolicitada = parseInt(req.body.cantidad) || 10;
+        const cantidad = Math.min(Math.max(cantidadSolicitada, 5), 20);
 
         if (!textoPegado && !archivo) {
             return res.status(400).json({ exito: false, error: 'Debes subir un archivo o pegar un texto.' });
@@ -78,7 +82,7 @@ app.post('/api/generar-trivia-material', upload.single('archivo'), async (req, r
 
         const prompt = `
         Eres un profesor experto creando un examen de estudio.
-        Genera exactamente 10 preguntas de opción múltiple con nivel de dificultad "${dificultad}" basándote ESTRICTAMENTE en el material proporcionado (texto, PDF o imagen adjunta). No inventes información que no esté en el material.
+        Genera exactamente ${cantidad} preguntas de opción múltiple con nivel de dificultad "${dificultad}" basándote ESTRICTAMENTE en el material proporcionado (texto, PDF o imagen adjunta). No inventes información que no esté en el material.
         Devuelve el resultado ESTRICTAMENTE como un arreglo JSON.
         Estructura requerida para cada pregunta:
         {

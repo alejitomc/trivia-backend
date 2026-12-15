@@ -24,18 +24,27 @@ const ai = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 app.get('/', (req, res) => {
     res.send('¡Hola! El servidor de TRIVIA LEARN está funcionando. 🚀');
 });
+// Reglas pedagógicas por nivel educativo
+const REGLAS_NIVEL = {
+    primaria: 'Nivel Primaria (8 a 12 años): Usa vocabulario sencillo y cotidiano, oraciones cortas y conceptos concretos. Opciones incorrectas claras pero educativas.',
+    secundaria: 'Nivel Secundaria (13 a 17 años): Usa lenguaje académico escolar estándar, conceptos curriculares de colegio medio y preguntas de comprensión.',
+    universitario: 'Nivel Universitario: Usa terminología técnica precisa, exige análisis, relación de conceptos y distractores muy plausibles.',
+    experto: 'Nivel Experto / Posgrado: Preguntas de alta complejidad, detalles profundos, casos aplicados y excepciones que pongan a prueba el dominio total del tema.'
+};
 
 // RUTA 1: Generar trivia por tema libre
 app.get('/api/generar-trivia', async (req, res) => {
     try {
         const tema = req.query.tema || 'Cultura General';
-        const dificultad = req.query.dificultad || 'medio';
+        const dificultad = req.query.dificultad || 'secundaria';
+        const reglaNivel = REGLAS_NIVEL[dificultad] || REGLAS_NIVEL.secundaria;
         const cantidadSolicitada = parseInt(req.query.cantidad) || 10;
         const cantidad = Math.min(Math.max(cantidadSolicitada, 5), 20);
 
         const prompt = `
         Eres el motor backend de una aplicación de trivias.
-        Genera exactamente ${cantidad} preguntas de opción múltiple sobre el tema "${tema}" con un nivel de dificultad "${dificultad}".
+        Genera exactamente ${cantidad} preguntas de opción múltiple sobre el tema "${tema}".
+        Regla de nivel educativo obligatoria: ${reglaNivel}
         Devuelve el resultado ESTRICTAMENTE como un arreglo JSON.
         Estructura requerida para cada pregunta:
         {
@@ -70,7 +79,8 @@ app.get('/api/generar-trivia', async (req, res) => {
 // RUTA 2: Generar trivia desde PDF, Foto o Texto pegado
 app.post('/api/generar-trivia-material', upload.single('archivo'), async (req, res) => {
     try {
-        const dificultad = req.body.dificultad || 'medio';
+        const dificultad = req.body.dificultad || 'secundaria';
+        const reglaNivel = REGLAS_NIVEL[dificultad] || REGLAS_NIVEL.secundaria;
         const textoPegado = req.body.texto || '';
         const archivo = req.file;
         const cantidadSolicitada = parseInt(req.body.cantidad) || 10;
@@ -82,7 +92,8 @@ app.post('/api/generar-trivia-material', upload.single('archivo'), async (req, r
 
         const prompt = `
         Eres un profesor experto creando un examen de estudio.
-        Genera exactamente ${cantidad} preguntas de opción múltiple con nivel de dificultad "${dificultad}" basándote ESTRICTAMENTE en el material proporcionado (texto, PDF o imagen adjunta). No inventes información que no esté en el material.
+        Genera exactamente ${cantidad} preguntas de opción múltiple basándote ESTRICTAMENTE en el material proporcionado (texto, PDF o imagen adjunta). No inventes información que no esté en el material.
+        Regla de nivel educativo obligatoria: ${reglaNivel}
         Devuelve el resultado ESTRICTAMENTE como un arreglo JSON.
         Estructura requerida para cada pregunta:
         {
